@@ -1,0 +1,330 @@
+using System.Collections.Generic;
+
+namespace BodyCues
+{
+    // Every food from the base game and Expanded Foods, sorted into sections.
+    // Items:    pieces of item codes. Add one to move a food into that section.
+    // Priority: 3 = poisonous/strange, 2 = replaces "Foods" entries, 0-1 = mixed in with them.
+    public partial class CueConfig
+    {
+        public static List<FoodCategory> DefaultFoodCategories() => new List<FoodCategory>
+        {
+
+            // ===== MUSHROOMS - Poisonous =====
+            new FoodCategory("MUSHROOMS - Poisonous", 3, "#8FBF3F",
+                new[] { "bitterbolete", "devilbolete", "flyagaric", "deathcap", "earthball", "golddropmilkcap", "jackolantern", "devilstooth", "elfinsaddle", "foolsconecap", "laughingjim", "sickener", "pinkbonnet", "funeralbell", "destroyingangel" },
+                "Oh no. That was a bad one.",
+                "My stomach is cramping hard.",
+                "I really shouldn't have picked that.",
+                "I'm sweating, and not from the heat.",
+                "Everything tastes bitter now..."),
+
+            // ===== MUSHROOMS - Psychedelic =====
+            new FoodCategory("MUSHROOMS - Psychedelic", 3, "#D08CFF",
+                new[] { "bluemeanie", "goldcap", "libertycap", "wavycap" },
+                "The colors are getting louder.",
+                "Did the ground just breathe?",
+                "My fingers feel very far away.",
+                "Why is that so funny?",
+                "Pretty sure I can taste sound right now..",
+                "The trees look like they're listening."),
+
+            // ===== MUSHROOMS - Safe to eat =====
+            new FoodCategory("MUSHROOMS - Safe to eat", 0, "#D2B48C",
+                new[] { "mushroom-", "orangeoakbolete", "kingbolete", "chanterelle", "blacktrumpet", "puffball", "morel", "shiitake", "oyster", "reishi" },
+                "A good, woodsy flavor.",
+                "Meaty, for a mushroom.",
+                "I'm glad I know this one.",
+                "Tastes like autumn.",
+                "That would be lovely fried."),
+
+            // ===== FRUIT - Fresh =====
+            new FoodCategory("FRUIT - Fresh", 0, "#FF9EB0",
+                new[] { "fruit-" },
+                "Sweet and fresh.",
+                "Juice runs down my chin.",
+                "That brightened my mood.",
+                "Ripe, just how I like it.",
+                "I should pick more of those."),
+
+            // ===== FRUIT - Dried and candied =====
+            new FoodCategory("FRUIT - Dried and candied", 0, "#E0A070",
+                new[] { "dryfruit", "driedfruit", "candiedfruit", "fruitleather", "fruitbar" },
+                "Chewy and sweet.",
+                "This will keep for the road.",
+                "The flavor is packed in tight.",
+                "Sticky fingers again.",
+                "A little bit of summer, saved."),
+
+            // ===== VEGETABLES - Fresh and cooked =====
+            new FoodCategory("VEGETABLES - Fresh and cooked", 0, "#B8E08A",
+                new[] { "vegetable-", "cookedveggie", "cookedvegetable", "choppedvegetable", "cookedchoppedvegetable", "bambooshoot", "driedseaweed" },
+                "Fresh enough.",
+                "Good, honest greens.",
+                "A bit of crunch does me good.",
+                "Tastes of the garden.",
+                "I can't say I'm excited, but it helps."),
+
+            // ===== VEGETABLES - Pickled =====
+            new FoodCategory("VEGETABLES - Pickled", 2, "#C8D860",
+                new[] { "pickledvegetable", "pickledlegume" },
+                "Sour enough to wake me up.",
+                "That vinegar bite!",
+                "Salty and snappy.",
+                "My jaw tingles.",
+                "It's kept surprisingly well."),
+
+            // ===== GRAINS, FLOUR AND DOUGH - Uncooked =====
+            new FoodCategory("GRAINS, FLOUR AND DOUGH - Uncooked", 2, "#D8C29A",
+                new[] { "grain-", "flour-", "dough-", "plaindough", "plaindoughball", "acorndoughball", "acornpowder", "breadcrumbs", "soyprep", "gelatin", "breadstarter" },
+                "That really needed cooking.",
+                "Dry and powdery.",
+                "It's sticking to the roof of my mouth.",
+                "I'm not sure that was ready.",
+                "Mom said she didn't raise a-- Nope, I'm just an idiot.",
+                "Why did I eat that as it is?"),
+
+            // ===== GRAINS - Roasted and baked =====
+            new FoodCategory("GRAINS - Roasted and baked", 0, "#F0CF8E",
+                new[] { "roastedgrain", "bread", "muffin", "pasta", "dumpling", "stuffedpepper" },
+                "Toasty and filling.",
+                "That sits warm in my belly.",
+                "Plain, but it does the job.",
+                "I can taste the oven.",
+                "Good, solid food."),
+
+            // ===== MEAT - Raw =====
+            new FoodCategory("MEAT - Raw", 2, "#D86060",
+                new[] { "redmeat-raw", "bushmeat-raw", "poultry-raw" },
+                "That was still raw...",
+                "I can't stop thinking about the texture.",
+                "I should have built a fire.",
+                "My stomach isn't happy about that.",
+                "Tastes like sick...",
+                "Cold and slippery. Ugh."),
+
+            // ===== MEAT - Cooked and cured =====
+            new FoodCategory("MEAT - Cooked and cured", 0, "#E89A80",
+                new[] { "redmeat", "bushmeat", "poultry", "agedmeat", "primemeat", "offal" },
+                "Hot, savory, perfect.",
+                "That'll put strength in my arms.",
+                "Juicy and well done.",
+                "I've been craving that.",
+                "A proper bit of meat."),
+
+            // ===== FISH AND SEAFOOD - Raw =====
+            new FoodCategory("FISH AND SEAFOOD - Raw", 2, "#70B8C0",
+                new[] { "fish-raw", "fishchunk-raw" },
+                "Raw fish... that was brave of me.",
+                "So slimy going down.",
+                "It still tastes of the river.",
+                "Cooking it would have been wise.",
+                "I can feel scales in my teeth."),
+
+            // ===== FISH AND SEAFOOD - Prepared =====
+            new FoodCategory("FISH AND SEAFOOD - Prepared", 0, "#9FD8E0",
+                new[] { "fish-", "fishchunk", "fermentedfish", "fishnugget", "gelatinfish", "sushi" },
+                "Light and tasty.",
+                "A good catch, that.",
+                "Salty, like the shore.",
+                "Mind the little bones.",
+                "That went down easy."),
+
+            // ===== SAUSAGES =====
+            new FoodCategory("SAUSAGES", 0, "#E8927C",
+                new[] { "sausage" },
+                "Snappy and well seasoned.",
+                "Fat and spice, lovely.",
+                "One link was not enough.",
+                "That smells like a good kitchen.",
+                "I'd trade a lot for another."),
+
+            // ===== NUGGETS AND BREADED FOOD =====
+            new FoodCategory("NUGGETS AND BREADED FOOD", 2, "#E8A870",
+                new[] { "nugget", "breadedmushroom", "breadedvegetable", "breadedball", "acornbreadedmushroom", "acornbreadedvegetable", "acornbreadedball" },
+                "Crispy and satisfying.",
+                "Whoever made this can cook.",
+                "Still hot in the middle.",
+                "I'm licking my fingers.",
+                "Everythings good fried.",
+                "That's comfort food."),
+
+            // ===== EGGS =====
+            new FoodCategory("EGGS", 0, "#FFE9A0",
+                new[] { "egg-", "limeegg" },
+                "Rich and simple.",
+                "A good egg.",
+                "The yolk is the best part.",
+                "That'll keep me going a while.",
+                "In one way.. Not the best out.",
+                "Smells a bit strong, tastes fine."),
+
+            // ===== DAIRY =====
+            new FoodCategory("DAIRY", 0, "#FFF0B8",
+                new[] { "cheese", "butter-", "game:butter", "cottagecheese", "yogurt" },
+                "Smooth and rich.",
+                "Creamy, I like that.",
+                "That coats my mouth nicely.",
+                "A little tangy.",
+                "Someone put real work into this."),
+
+            // ===== NUTS, SEEDS AND LEGUMES =====
+            new FoodCategory("NUTS, SEEDS AND LEGUMES", 0, "#C8A878",
+                new[] { "nut-", "treeseed", "peanut", "legume-" },
+                "Crunchy and filling.",
+                "I could snack on these all day.",
+                "A bit of shell in my teeth.",
+                "Nutty and warm.",
+                "Small, but it helps."),
+
+            // ===== ACORN FOODS =====
+            new FoodCategory("ACORN FOODS", 2, "#B89060",
+                new[] { "acornberrybread", "acornhardtack", "acornpasta", "acorndumpling", "acornmuffin", "acornstuffedpepper", "acornbreadcrumbs", "acorns-roasted", "acornbreadedfishnugget", "acornbreadedmeatnugget", "acornportion" },
+                "A bitter, woody taste.",
+                "Squirrels may be onto something.",
+                "Earthy, with a nutty finish.",
+                "The forest feeds me.",
+                "It's different, but it fills me."),
+
+            // ===== TRAIL AND PRESERVED FOOD =====
+            new FoodCategory("TRAIL AND PRESERVED FOOD", 0, "#C9A184",
+                new[] { "pemmican", "trailmix", "hardtack", "smoked", "cured" },
+                "Made to last, and it shows.",
+                "Good travelling food.",
+                "I'll be glad I packed this.",
+                "Tough, but it gives me strength.",
+                "Not fancy, but dependable."),
+
+            // ===== SWEETS, HONEY AND FAT =====
+            new FoodCategory("SWEETS, HONEY AND FAT", 0, "#F2C14E",
+                new[] { "honeycomb", "candy", "gozinaki", "fat-", "lard" },
+                "That was indulgent.",
+                "So rich it's almost too much.",
+                "My mouth is coated in it.",
+                "A treat for a hard day.",
+                "Little treat.. Just for me!",
+                "I feel a little spoiled."),
+
+            // ===== PIES AND MEALS =====
+            new FoodCategory("PIES AND MEALS", 0, "#F0B878",
+                new[] { "pie-", "-meal", "bowl-", "crock" },
+                "A real meal, at last.",
+                "That warmed me right through.",
+                "I could sit down after that.",
+                "Home cooking does wonders.",
+                "I scraped up every last bit."),
+
+            // ===== INSECTS =====
+            new FoodCategory("INSECTS", 2, "#A0B060",
+                new[] { "insect-", "grub", "termite" },
+                "It crunched. I wish it hadn't.",
+                "I'm not going to think about the legs.",
+                "Protein is protein...",
+                "Ew! It's body is still moving..",
+                "Something's stuck in my teeth. Oh no.",
+                "I've sunk to eating bugs."),
+        };
+
+        // Extra liquids from Expanded Foods and the base game
+        public static List<FoodGroup> ModDrinks() => new List<FoodGroup>
+        {
+            new FoodGroup("boilingwater",
+                "Hot! Hot!",
+                "I just scalded my tongue.",
+                "I should have let that cool.",
+                "That burned all the way down.",
+                "Warm is one thing, boiling is another.") { Color = "#FFB090" },
+            new FoodGroup("yeastwater",
+                "Sour and bready.",
+                "That wasn't meant for drinking.",
+                "It fizzes strangely.",
+                "Tastes like rising dough.",
+                "I'll stick to plain water.") { Color = "#D8D0A0" },
+            new FoodGroup("sap",
+                "Faintly sweet.",
+                "Like drinking from the tree itself.",
+                "Thin and fresh.",
+                "That has a woody hint.",
+                "Not syrup yet, but pleasant.") { Color = "#E8D8A0" },
+            new FoodGroup("syrup",
+                "Thick and sugary.",
+                "My lips are sticking together.",
+                "So sweet it hurts.",
+                "A spoonful would have done.",
+                "That's pure indulgence.") { Color = "#E0A040" },
+            new FoodGroup("honey",
+                "Golden and sweet.",
+                "It soothes my throat.",
+                "Slow going down, worth it.",
+                "I taste a field of flowers.",
+                "Sticky, lovely stuff.") { Color = "#F2C14E" },
+            new FoodGroup("sauce",
+                "Far too salty on its own.",
+                "That was meant for cooking.",
+                "My tongue is stinging.",
+                "Strong stuff to swallow straight.",
+                "I need water after that.") { Color = "#C07850" },
+            new FoodGroup("dressing",
+                "Tangy and oily.",
+                "That belongs on something.",
+                "Sharp and slick.",
+                "I can taste the herbs.",
+                "An odd thing to sip.") { Color = "#C8D080" },
+            new FoodGroup("foodoil",
+                "Greasy all the way down.",
+                "I just drank oil...",
+                "My mouth feels slick.",
+                "That sits heavy.",
+                "Never again, not straight.") { Color = "#D8C850" },
+            new FoodGroup("lard",
+                "Pure grease.",
+                "My stomach lurches.",
+                "It coats everything.",
+                "I really should cook with this.",
+                "That was a heavy mouthful.") { Color = "#E8E0C0" },
+            new FoodGroup("breadstarter",
+                "Sour goo. Why?",
+                "It's alive, and I drank it.",
+                "That tastes like old dough.",
+                "My stomach is bubbling.",
+                "It didn't look appealing.. Or taste appealing.. Why did I do that?",
+                "That was for baking.") { Color = "#D8C29A" },
+            new FoodGroup("vinegar",
+                "So sour my eyes water.",
+                "That bites!",
+                "My whole face scrunches up.",
+                "Better for pickling.",
+                "I can feel it in my nose.") { Color = "#D8D870" },
+            new FoodGroup("alcoholportion",
+                "That's nearly fire.",
+                "I can't feel my tongue.",
+                "Far too strong.",
+                "My vision swims a little.",
+                "Good for cleaning wounds, maybe.") { Color = "#FFA060" },
+            new FoodGroup("vegetablejuice",
+                "Green and wholesome.",
+                "Tastes like a garden.",
+                "I feel virtuous.",
+                "A bit earthy.",
+                "Not sweet, but refreshing.") { Color = "#98D070" },
+            new FoodGroup("soymilk",
+                "Mild and beany.",
+                "Smooth, a little nutty.",
+                "Not quite milk, but nice.",
+                "That goes down gently.",
+                "A soft, plain taste.") { Color = "#F0E8C8" },
+            new FoodGroup("peanutliquid",
+                "Thick and nutty.",
+                "It clings to my throat.",
+                "Rich as anything.",
+                "Tastes like roasted peanuts.",
+                "I need a sip of water.") { Color = "#C89860" },
+            new FoodGroup("yogurt",
+                "Cool and sour.",
+                "Thick enough to chew.",
+                "That settles my stomach.",
+                "Tangy and smooth.",
+                "A creamy gulp.") { Color = "#F5F0D0" },
+        };
+    }
+}
