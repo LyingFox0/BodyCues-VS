@@ -75,8 +75,8 @@ namespace BodyCues
             shownAlpha = alpha;
             shownDrop = drop;
 
-            var dialog = ElementBounds.Fixed(EnumDialogArea.CenterBottom, 0, drop - config.HeightAboveBottom, 700, 50);
-            var textBounds = ElementBounds.Fixed(0, 0, 700, 50);
+            var dialog = ElementBounds.Fixed(EnumDialogArea.CenterBottom, 0, drop - config.HeightAboveBottom, 900, 80);
+            var textBounds = ElementBounds.Fixed(0, 0, 900, 80);
             var font = CairoFont.WhiteSmallText()
                 .WithFontSize((float)config.TextSize)
                 .WithColor(new double[] { color[0], color[1], color[2], alpha })

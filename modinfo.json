@@ -4,7 +4,7 @@
   "name": "Body Cues",
   "description": "Small HUD thoughts that appear now and then to describe your current needs.",
   "authors": ["LyingFox"],
-  "version": "0.18.1",
+  "version": "0.23.0",
   "side": "Client",
   "requiredOnClient": true,
   "requiredOnServer": false,

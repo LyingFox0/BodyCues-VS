@@ -34,7 +34,7 @@ namespace BodyCues
             if (capi.Input.InWorldMouseButton.Right) releasedAt = now;
             else if (now - releasedAt > 1000)
             {
-                eatCode = HeldCode() ?? "";
+                eatCode = HeldFoodCode();
                 eatLiquid = HoldingLiquid();
             }
 
@@ -88,7 +88,7 @@ namespace BodyCues
             if (config.ShowOnDrinking && sipTotal >= 20 && time >= nextDrinkLine)
             {
                 var flavor = PickFlavor(config.Drinks, drinkCode);
-                string text = (flavor.Text + " " + LineFor(config.Hydration, sipTotal)).Trim();
+                string text = JoinParts(flavor.Text, LineFor(config.Hydration, sipTotal));
                 if (text.Length > 0) Say(new List<(string Text, string Color)> { (text, flavor.Color) });
                 nextDrinkLine = time + Math.Max(1, config.DrinkingSecondsBetween) * 1000L;
             }
@@ -98,15 +98,66 @@ namespace BodyCues
         void SayFood(float gained, string code, bool liquid, double? hydration)
         {
             // Filling liquids such as milk or juice use the drink lines
-            var flavor = liquid ? PickFlavor(config.Drinks, code) : PickFood(code);
+            bool alone = false;
+            (string Text, string Color) flavor;
+            if (liquid) flavor = PickFlavor(config.Drinks, code);
+            else
+            {
+                var food = PickFood(code);
+                flavor = (food.Text, food.Color);
+                alone = food.Alone;
+            }
+            // Barely filling, or barely changed your thirst: only the note is worth saying
+            bool barelyFilling = config.NoteOnlyBelowFilling > 0 && gained < config.NoteOnlyBelowFilling;
+            bool barelyThirst = hydration != null && config.NoteOnlyBelowThirst > 0 && Math.Abs(hydration.Value) < config.NoteOnlyBelowThirst;
+            if ((alone || barelyFilling || barelyThirst) && flavor.Text.Length > 0)
+            {
+                Say(new List<(string Text, string Color)> { flavor });
+                foodMessageAt = capi.World.ElapsedMilliseconds;
+                return;
+            }
             string fullness = LineFor(config.Fullness, gained);
             // Order: [Filling/NotFilling] [Notes] [Thirst]
-            string text = (fullness + " " + flavor.Text).Trim();
-            if (hydration != null) text = (text + " " + LineFor(config.Hydration, hydration.Value)).Trim();
+            string text = JoinParts(fullness, flavor.Text);
+            if (hydration != null) text = JoinParts(text, LineFor(config.Hydration, hydration.Value));
             if (text.Length == 0) return;
 
             Say(new List<(string Text, string Color)> { (text, flavor.Color) });
             foodMessageAt = capi.World.ElapsedMilliseconds;
+        }
+
+        // Joins message parts with a random joiner from "Joiners", so a message doesn't read
+        // as three separate sentences that each end in a full stop.
+        string JoinParts(params string[] parts)
+        {
+            string result = "";
+            foreach (var part in parts)
+            {
+                string next = (part ?? "").Trim();
+                if (next.Length == 0) continue;
+                if (result.Length == 0) { result = next; continue; }
+
+                string joiner = " ";
+                if (config.Joiners != null && config.Joiners.Count > 0) joiner = config.Joiners[rand.Next(config.Joiners.Count)] ?? " ";
+                string mark = joiner.Trim();
+                bool endsStrong = result.EndsWith("!") || result.EndsWith("?");
+                if (mark.Length == 0 || endsStrong) { result = result + " " + next; continue; }
+
+                result = result.TrimEnd('.', ' ');
+                // After a comma, semicolon or dash the next part carries on from the last one
+                bool carryOn = !mark.StartsWith(".") && !mark.StartsWith("…");
+                if (carryOn && char.IsUpper(next[0]))
+                {
+                    // Keep "I", "I'm", "I'd"... and shouted words such as "NO" as they are
+                    int space = next.IndexOf(' ');
+                    string word = space < 0 ? next : next.Substring(0, space);
+                    bool isI = word == "I" || word.StartsWith("I'") || word.StartsWith("I,") || word.StartsWith("I.");
+                    bool shouting = word.Length > 1 && char.IsUpper(word[1]);
+                    if (!isI && !shouting) next = char.ToLowerInvariant(next[0]) + next.Substring(1);
+                }
+                result = result + joiner + next;
+            }
+            return result;
         }
 
         // Part 1, the note about the food. Both lists feed it:
@@ -114,20 +165,24 @@ namespace BodyCues
         //    (highest Priority, then longest item) are pooled, so neither list hides the other
         //  - a section with Priority 2 or more (raw, poisonous, pickled...) wins on its own
         //  - Priority 3 sections also add the matching "Foods" lines, such as "deathcap"
+        //  - a food with its own "Foods" entry, or a Priority 3 section, shows only this note
+        //    (SpecificFoodsAlone, or "Alone" on the entry)
         //  - the "*" entry is used only when nothing else fits
-        (string Text, string Color) PickFood(string code)
+        (string Text, string Color, bool Alone) PickFood(string code)
         {
             code = (code ?? "").ToLowerInvariant();
             var options = new List<(string Text, string Color)>();
 
             int foodLength = 0;
+            bool foodAlone = false;
             var foodOptions = new List<(string Text, string Color)>();
             foreach (var group in config.Foods)
             {
                 if (group?.Match == null || group.Messages == null) continue;
                 string match = group.Match.Trim().ToLowerInvariant();
                 if (match == "*" || match.Length == 0 || match.Length < foodLength || !code.Contains(match)) continue;
-                if (match.Length > foodLength) { foodLength = match.Length; foodOptions.Clear(); }
+                if (match.Length > foodLength) { foodLength = match.Length; foodOptions.Clear(); foodAlone = false; }
+                if (group.Alone) foodAlone = true;
                 foreach (var message in group.Messages) foodOptions.Add((message, group.Color));
             }
 
@@ -163,9 +218,21 @@ namespace BodyCues
                 }
             }
 
-            if (catPriority < 0 && foodLength == 0) return PickFlavor(config.Foods, code);
-            if (options.Count == 0) return ("", "");
-            return Fresh(options, x => x.Text);
+            if (catPriority < 0 && foodLength == 0)
+            {
+                var fallback = PickFlavor(config.Foods, code);
+                return (fallback.Text, fallback.Color, false);
+            }
+            // Still pooled with the section lines, but shown without the other parts
+            bool alone = catPriority >= 3 || (catPriority < 2 && foodLength > 0 && (foodAlone || config.SpecificFoodsAlone));
+            return Pick(options, alone);
+        }
+
+        (string Text, string Color, bool Alone) Pick(List<(string Text, string Color)> options, bool alone)
+        {
+            if (options.Count == 0) return ("", "", false);
+            var pick = Fresh(options, x => x.Text);
+            return (pick.Text, pick.Color, alone);
         }
 
         // Picks from the entries with the longest "Match" found in the item code
@@ -199,6 +266,17 @@ namespace BodyCues
         }
 
         string HeldCode() => CodeOf(capi.World.Player?.InventoryManager?.ActiveHotbarSlot?.Itemstack);
+
+        // The held item's code, but only if it can be eaten or drunk. Eating from a placed bowl
+        // with a tool in hand then gives "" instead of reacting to the tool.
+        string HeldFoodCode()
+        {
+            var stack = capi.World.Player?.InventoryManager?.ActiveHotbarSlot?.Itemstack;
+            if (stack?.Collectible == null) return "";
+            if (HoldingLiquid()) return CodeOf(stack) ?? "";
+            var food = stack.Collectible.GetNutritionProperties(capi.World, stack, capi.World.Player.Entity);
+            return food != null ? CodeOf(stack) ?? "" : "";
+        }
 
         bool HoldingLiquid()
         {

@@ -10,6 +10,7 @@ namespace BodyCues
     public partial class BodyCuesSystem
     {
         int wait = 10;
+        int idleWait = 40;
         long? consumedAt;
         long? drankAt;
 
@@ -33,6 +34,7 @@ namespace BodyCues
                 visible = 0;
                 hud.Hide();
                 wait = downed ? 2 : Math.Max(1, config.MinSecondsBetween);
+                idleWait = Roll(config.IdleMinSecondsBetween, config.IdleMaxSecondsBetween);
             }
             if (downed)
             {
@@ -48,17 +50,37 @@ namespace BodyCues
                 return;
             }
 
-            if (--wait > 0) return;
-            int min = Math.Max(1, config.MinSecondsBetween);
-            wait = rand.Next(min, Math.Max(min, config.MaxSecondsBetween) + 1);
+            // Needs and idle thoughts each have their own random timer
+            bool needDue = --wait <= 0;
+            bool idleDue = --idleWait <= 0;
+            if (!needDue && !idleDue) return;
+            if (needDue) wait = Roll(config.MinSecondsBetween, config.MaxSecondsBetween);
+            if (idleDue) idleWait = Roll(config.IdleMinSecondsBetween, config.IdleMaxSecondsBetween);
 
             var mode = player.WorldData.CurrentGameMode;
             if (!player.Entity.Alive || mode == EnumGameMode.Creative || mode == EnumGameMode.Spectator) return;
 
-            var lines = GetCues(player.Entity.WatchedAttributes);
-            if (lines.Count == 0) return;
+            var attr = player.Entity.WatchedAttributes;
+            bool Idle(CueGroup g) => string.Equals(g?.Need?.Trim(), "always", StringComparison.OrdinalIgnoreCase);
 
-            Say(lines);
+            // A real need comes first; the idle thought waits for its next turn
+            if (needDue)
+            {
+                var needLines = GetCues(attr, null, config.Cues.FindAll(g => !Idle(g)));
+                if (needLines.Count > 0) { Say(needLines); return; }
+            }
+            if (idleDue)
+            {
+                var idleLines = GetCues(attr, null, config.Cues.FindAll(Idle));
+                if (idleLines.Count > 0) Say(idleLines);
+            }
+        }
+
+        // A random whole number of seconds between two settings
+        int Roll(int first, int last)
+        {
+            int min = Math.Max(1, first);
+            return rand.Next(min, Math.Max(min, last) + 1);
         }
 
         List<(string Text, string Color)> GetCues(ITreeAttribute attr, string state = null, List<CueGroup> groups = null)

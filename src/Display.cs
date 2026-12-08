@@ -20,7 +20,8 @@ namespace BodyCues
             var cue = lines[rand.Next(lines.Count)];
             last = cue.Text;
             hud.Show(cue.Text, ParseColor(cue.Color) ?? ParseColor(config.TextColor) ?? new double[] { 1, 1, 1, 1 });
-            visible = Math.Max(1, config.SecondsOnScreen);
+            // Long messages stay up a little longer so they can be read
+            visible = Math.Max(Math.Max(1, config.SecondsOnScreen), (int)Math.Ceiling(cue.Text.Length / 14.0));
         }
 
         // Picks a random entry, avoiding recently used lines where possible

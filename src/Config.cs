@@ -23,6 +23,7 @@ namespace BodyCues
     {
         public string Match = "*";
         public string Color = "";
+        public bool Alone = false;    // true = shown without the filling and thirst parts
         public List<string> Messages = new List<string>();
 
         public FoodGroup() { }
@@ -55,6 +56,8 @@ namespace BodyCues
         public int MinSecondsBetween = 25;
         public int MaxSecondsBetween = 70;
         public int SecondsOnScreen = 5;
+        public int IdleMinSecondsBetween = 60;  // idle thoughts ("always") use their own random timer
+        public int IdleMaxSecondsBetween = 300;
         public string TextColor = "#FFFFFF";
         public double TextSize = 16;
         public double HeightAboveBottom = 160;  // raise this if text overlaps the bars
@@ -69,6 +72,9 @@ namespace BodyCues
         public bool ShowOnDamage = true;
         public bool ShowOnEating = true;
         public bool ShowHydrationOnEating = true;
+        public int NoteOnlyBelowFilling = 100;  // less satiety gained than this = show only the note (0 = off)
+        public int NoteOnlyBelowThirst = 5;     // less thirst change than this = show only the note (0 = off)
+        public bool SpecificFoodsAlone = true;  // foods with their own "Foods" entry show only that line
         public bool ShowOnDrinking = true;
         public int DrinkingSecondsBetween = 15;
 
@@ -87,6 +93,9 @@ namespace BodyCues
         public List<CueGroup> Cues;
         public List<CueGroup> Fullness;
         public List<FoodGroup> Foods;
+        // How the parts of an eating message are joined; one is picked at random each time.
+        // " " keeps the parts as separate sentences. The others replace the full stop between parts.
+        public List<string> Joiners;
         public List<FoodCategory> FoodCategories;
         public List<CueGroup> Hydration;
         public List<FoodGroup> Drinks;
@@ -95,6 +104,7 @@ namespace BodyCues
         public void AddExtras()
         {
             if (Drinks == null) Drinks = DefaultDrinks();
+            if (Joiners == null) Joiners = new List<string> { " — ", "... ", ", ", " " };
             foreach (var food in ModFoods())
             {
                 if (!Foods.Exists(f => string.Equals(f?.Match, food.Match, StringComparison.OrdinalIgnoreCase))) Foods.Add(food);

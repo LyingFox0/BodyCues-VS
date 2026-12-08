@@ -38,6 +38,10 @@ always      random thoughts at any time (use From 0, To 101)
 
 TIMING (top of the file, in seconds)
 MinSecondsBetween, MaxSecondsBetween, SecondsOnScreen
+(long lines stay up longer than SecondsOnScreen, about 14 letters a second)
+IdleMinSecondsBetween (60), IdleMaxSecondsBetween (300): idle
+("always") thoughts have their own random timer. Needs keep using
+MinSecondsBetween / MaxSecondsBetween, and a real need always goes first.
 
 TEXT SIZE, POSITION AND ANIMATION
     "TextSize": 16,
@@ -81,6 +85,21 @@ NEARBY PLAYERS (needs the "Downed" mod)
 EATING MESSAGES  (parts joined in this order)
 [Filling/NotFilling] [Notes] [Thirst]
 "Foods" and "FoodCategories" both write the Notes part.
+"Joiners" decides how the parts are joined, picked at random each time.
+" " keeps separate sentences; the others replace the full stop between
+parts, e.g.  " — "   "... "   ", "   Add, remove or repeat entries to
+change how often each is used. The result reads more like one thought:
+    That should hold me for a bit — warm and satisfying... my throat's better
+A food that has its own "Foods" entry (cranberry, bread...) shows only
+the Notes part (its own lines plus its section's lines):
+    "SpecificFoodsAlone": true
+Set it to false to use all three parts for every food.
+Poisonous foods (Priority 3) also show only the Notes part.
+Any food that barely fills you, or barely changes your thirst, also
+shows only the Notes part:
+    "NoteOnlyBelowFilling": 100,   satiety gained (0 = off)
+    "NoteOnlyBelowThirst": 5       thirst change (0 = off) To choose per
+food, set  "Alone": true  on a "Foods" entry.
 "Fullness" = Filling/NotFilling part (first). From/To is the satiety gained.
     { "From": 0, "To": 100, "Messages": [ "That didn't feel filling.." ] }
 
